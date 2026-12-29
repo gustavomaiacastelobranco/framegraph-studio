@@ -1,0 +1,22 @@
+{
+  "name": "framegraph-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "verify": "node tools/verify.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.421",
+    "@remotion/renderer": "4.0.421",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.421",
+    "three": "0.179.1",
+    "pngjs": "7.0.0"
+  }
+}
