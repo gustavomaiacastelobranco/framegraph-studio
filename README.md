@@ -16,17 +16,23 @@ byte-for-byte via SHA-256, and checks that the central scene actually changes.
 The report and both PNG sequences are written to a fresh `out/verify-*`
 directory. The timing includes renderer overhead; it is not a GPU benchmark.
 
-The tested path uses the Three.js WebGL renderer through Chromium's software
-backend. Same-run repeatability does not imply matching output across GPUs
-or driver versions. WebGPU, hardware comparison, and adapter-loss handling
-are not implemented yet. Top-level dependency versions are pinned; add a
+The Remotion export uses Three.js WebGL in Chromium. Same-run repeatability
+does not imply matching output across GPUs or driver versions.
+
+## Compare graphics backends
+
+Run `npx playwright install chromium` and `npm run compare:gpu`.
+The local Chromium harness captures five frames of the same Three.js scene
+in WebGL and WebGPU, rejects silent WebGL fallback, and writes PNGs plus RGB
+difference metrics to `out/backend-*`. It tests a software graphics path,
+not a physical GPU. These are comparison captures, not a WebGPU Remotion export.
+Capture timings include browser and screenshot overhead; they are not a GPU benchmark. Top-level dependency versions are pinned; add a
 lockfile before making cross-environment reproducibility claims.
 
 ## Next milestones
 
-1. Add an equivalent Three.js WebGPU renderer behind the same scene interface.
-   Validate actual backend selection and compare against WebGL with pixel
-   tolerances, not exact equality across drivers.
+1. Add WebGPU to full Remotion export, compare using a physical GPU, and
+   define pixel tolerance and adapter-loss handling based on those results.
 2. Add a manifest adapter for Render Manifest Checker, named layers and a
    machine-readable render report.
 3. Build a preview with a frame-diff overlay, then add offline export presets.

@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "verify": "node tools/verify.mjs"
+    "verify": "node tools/verify.mjs",
+    "compare:gpu": "node tools/compare-gpu.mjs"
   },
   "engines": {
     "node": ">=22"
@@ -18,5 +19,8 @@
     "remotion": "4.0.421",
     "three": "0.179.1",
     "pngjs": "7.0.0"
+  },
+  "devDependencies": {
+    "playwright": "1.58.2"
   }
 }

@@ -1,0 +1,40 @@
+<!doctype html>
+<html>
+<meta charset="utf-8">
+<style>html,body{margin:0}canvas{display:block}</style>
+<script type="importmap">
+{"imports":{"three":"/three/three.module.js","three/webgpu":"/three/three.webgpu.js"}}
+</script>
+<canvas id="scene" width="640" height="360"></canvas>
+<script type="module">
+import {buildScene, makeWebGLRenderer} from '/scene.mjs';
+const canvas = document.getElementById('scene');
+window.framegraph = {
+  async start(kind) {
+    let renderer, adapter;
+    if (kind === 'webgpu') {
+      if (!navigator.gpu) throw Error('Chromium does not expose WebGPU');
+      adapter = await navigator.gpu.requestAdapter();
+      if (!adapter) throw Error('No WebGPU adapter is available');
+      const {WebGPURenderer} = await import('three/webgpu');
+      renderer = new WebGPURenderer({canvas, alpha: false, antialias: true});
+      await renderer.init();
+      if (!renderer.backend?.isWebGPUBackend) throw Error('Three.js fell back to WebGL; not a WebGPU test');
+    } else if (kind === 'webgl') {
+      renderer = makeWebGLRenderer(canvas);
+      if (!renderer.getContext().getParameter(renderer.getContext().VERSION).startsWith('WebGL 2'))
+        throw Error('Expected WebGL 2');
+    } else throw Error('Unknown renderer');
+    const scene = buildScene(renderer, 640, 360, 24);
+    window.framegraph.draw = async frame => {
+      scene.draw(frame);
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    };
+    return {backend: kind, adapter: adapter ? {
+      vendor: adapter.info.vendor, architecture: adapter.info.architecture,
+      fallback: adapter.info.isFallbackAdapter ?? null,
+    } : null};
+  },
+};
+</script>
+</html>
