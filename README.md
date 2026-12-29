@@ -26,7 +26,8 @@ The local Chromium harness captures five frames of the same Three.js scene
 in WebGL and WebGPU, rejects silent WebGL fallback, and writes PNGs plus RGB
 difference metrics to `out/backend-*`. It tests a software graphics path,
 not a physical GPU. These are comparison captures, not a WebGPU Remotion export.
-Capture timings include browser and screenshot overhead; they are not a GPU benchmark. Top-level dependency versions are pinned; add a
+Frames are read back from offscreen RGBA targets at native resolution. Timing
+includes browser setup, buffer readback, and PNG encoding; it is not a GPU benchmark. Top-level dependency versions are pinned; add a
 lockfile before making cross-environment reproducibility claims.
 
 ## Next milestones

@@ -44,11 +44,10 @@ async function capture(backend) {
     const meta = await page.evaluate(kind => window.framegraph.start(kind), backend);
     const captured = [];
     for (const frame of frames) {
-      await page.evaluate(frame => window.framegraph.draw(frame), frame);
-      const buffer = await page.locator('#scene').screenshot({animations: 'disabled'});
-      await writeFile(join(dir, backend + '-' + frame + '.png'), buffer);
-      const png = PNG.sync.read(buffer);
-      if (png.width !== 640 || png.height !== 360) throw Error('unexpected screenshot size');
+      const data = await page.evaluate(frame => window.framegraph.capture(frame), frame);
+      const png = new PNG({width: 640, height: 360});
+      png.data = Buffer.from(data, 'base64');
+      await writeFile(join(dir, backend + '-' + frame + '.png'), PNG.sync.write(png));
       captured.push(png);
     }
     if (errors.length) throw Error(errors.join('\n'));
@@ -80,6 +79,7 @@ try {
   const metrics = frames.map((frame, i) => ({frame, ...compare(gl.captured[i], gpu.captured[i])}));
   for (const mode of [gl,gpu]) {
     const motion = compare(mode.captured[0], mode.captured[2]);
+    console.log(mode.backend + ' motion check: ' + JSON.stringify(motion));
     if (motion.colors < 30 || motion.aboveEightPixels < 500) throw Error(mode.backend + ' capture is blank or static');
   }
   const report = {resolution: [640,360], frames, webGLCaptureMs: gl.captureMs,

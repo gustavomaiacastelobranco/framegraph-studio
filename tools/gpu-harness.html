@@ -7,6 +7,7 @@
 </script>
 <canvas id="scene" width="640" height="360"></canvas>
 <script type="module">
+import {RenderTarget, WebGLRenderTarget} from 'three';
 import {buildScene, makeWebGLRenderer} from '/scene.mjs';
 const canvas = document.getElementById('scene');
 window.framegraph = {
@@ -25,10 +26,27 @@ window.framegraph = {
       if (!renderer.getContext().getParameter(renderer.getContext().VERSION).startsWith('WebGL 2'))
         throw Error('Expected WebGL 2');
     } else throw Error('Unknown renderer');
-    const scene = buildScene(renderer, 640, 360, 24);
-    window.framegraph.draw = async frame => {
+    const width = 640, height = 360;
+    const scene = buildScene(renderer, width, height, 24);
+    const target = kind === 'webgpu' ? new RenderTarget(width, height) : new WebGLRenderTarget(width, height);
+    renderer.setRenderTarget(target);
+    window.framegraph.capture = async frame => {
       scene.draw(frame);
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      let pixels;
+      if (kind === 'webgpu') {
+        pixels = await renderer.readRenderTargetPixelsAsync(target, 0, 0, width, height);
+      } else {
+        const bottomUp = new Uint8Array(width * height * 4);
+        renderer.readRenderTargetPixels(target, 0, 0, width, height, bottomUp);
+        pixels = new Uint8Array(bottomUp.length);
+        const stride = width * 4;
+        for (let y = 0; y < height; y++) pixels.set(bottomUp.subarray(y*stride, (y+1)*stride), (height-1-y)*stride);
+      }
+      if (!(pixels instanceof Uint8Array) || pixels.length !== width * height * 4)
+        throw Error('Unexpected render-target buffer format');
+      let raw = '';
+      for (let i=0; i<pixels.length; i+=0x8000) raw += String.fromCharCode(...pixels.subarray(i,i+0x8000));
+      return btoa(raw);
     };
     return {backend: kind, adapter: adapter ? {
       vendor: adapter.info.vendor, architecture: adapter.info.architecture,
